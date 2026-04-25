@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import axios from 'axios';
 
 function App() {
   const [product, setDataProduct] = useState([]);
@@ -10,16 +11,18 @@ function App() {
   };
   useEffect(() => {
     async function fetData() {
-      let url = "";
+      let response;
       if (debounceSearch === "") {
-        url = "https://dummyjson.com/products";
+        response = await axios.get("https://dummyjson.com/products");
       } else {
-        url = `https://dummyjson.com/products/search?q=${debounceSearch}`;
-      }
-      const respon = await fetch(url);
-      const data = await respon.json();
-      setDataProduct(data?.products)
-    };
+        response = await axios.get("https://dummyjson.com/products/search", {
+          params: {
+            q: debounceSearch
+          }
+        })
+      };
+      setDataProduct(response.data?.products)
+    }
     fetData();
   }, [debounceSearch])
   return (
